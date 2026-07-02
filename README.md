@@ -5,8 +5,6 @@ Conformal coverage guarantees for multimodal (image + tabular) medical diagnosis
 
 > Prior work makes the *prediction* robust to missing modalities. We make the *guarantee* robust.
 
-See `RESEARCH_PLAN.md` for the full method, positioning, datasets, experiments, and 2-week plan.
-
 ## The claim, in one figure
 Standard split conformal calibrated on (mostly complete) data **under-covers** patients who are
 missing a modality at deployment — silently, while still reporting the target confidence.
