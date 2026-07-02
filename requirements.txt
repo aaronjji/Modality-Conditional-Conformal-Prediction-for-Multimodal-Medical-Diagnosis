@@ -1,0 +1,12 @@
+# core (demo + conformal + metrics)
+numpy>=1.24
+torch>=2.0          # fusion predictor; CPU build is fine
+
+# real-data path
+transformers>=4.40    # frozen image encoders (DINOv2, BiomedCLIP)
+scikit-learn>=1.3     # patient-grouped splits, AUROC, tabular preprocessing
+pandas>=2.0           # manifest / tabular loading
+matplotlib>=3.7       # coverage-vs-missingness figures
+Pillow>=10.0           # ROI crop from full mammogram + mask
+# timm>=1.0            # alternative encoder backbones
+# tabpfn               # optional tabular-foundation-model branch
