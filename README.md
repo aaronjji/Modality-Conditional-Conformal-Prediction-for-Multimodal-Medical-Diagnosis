@@ -1,5 +1,11 @@
 # Modality-Conditional Conformal Prediction (MC²)
 
+# SkinToneNet — Skin Tone-Aware Melanoma Detection
+
+**Code for: "Guarantees That Survive a Missing Scan: Modality-Conditional Conformal Prediction for Multimodal Medical Diagnosis"**
+
+Preprint: Research Square — https://doi.org/10.21203/rs.3.rs-10336064/v1
+
 Conformal coverage guarantees for multimodal (image + tabular) medical diagnosis that
 **survive a whole modality being missing at test time.**
 
