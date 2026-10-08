@@ -2,7 +2,7 @@
 
 **Code for: "Guarantees That Survive a Missing Scan: Modality-Conditional Conformal Prediction for Multimodal Medical Diagnosis"**
 
-Preprint: Research Square — https://doi.org/10.21203/rs.3.rs-10336064/v1
+Paper - https://papers.miccai.org/miccai-2026-sat/paper/MLMI_024.pdf
 
 Conformal coverage guarantees for multimodal (image + tabular) medical diagnosis that
 **survive a whole modality being missing at test time.**
