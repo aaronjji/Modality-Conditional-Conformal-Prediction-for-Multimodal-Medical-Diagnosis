@@ -29,3 +29,7 @@ Thumbs.db
 
 # Zip exports
 *.zip
+
+# Poster: raw patient image tiles and per-case data are not redistributed
+poster/cache/
+poster/case_data.npz
