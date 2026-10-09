@@ -185,40 +185,36 @@ def main():
 
 def make_plots(summary, args):
     import matplotlib.pyplot as plt
+    sys.path.insert(0, os.path.dirname(__file__))
+    from plot_style import apply_paper_style, style_plot  # noqa
 
+    apply_paper_style()
     target = 1 - args.alpha
-    colors = {"marginal": "tab:red", "mc2": "tab:blue"}
-    labels = {"marginal": "Marginal split CP", "mc2": "MC$^2$ (ours)"}
 
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
+    # Two panels (Coverage, Actionability) -- the confident-positive/negative decomposition
+    # is dropped from this figure to keep it legible at half-textwidth; it is not otherwise
+    # load-bearing for the paper's claims.
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5))
     sub = summary[summary["group"] == "tab_only"]
     for method in ["marginal", "mc2"]:
         d = sub[sub["method"] == method].sort_values("rate")
-        axes[0].plot(d["rate"], d["coverage_mean"], "-o", color=colors[method], label=labels[method])
+        (line,) = style_plot(axes[0], d, "rate", "coverage_mean", method)
         axes[0].fill_between(d["rate"], d["coverage_mean"] - d["coverage_std"],
-                             d["coverage_mean"] + d["coverage_std"], color=colors[method], alpha=0.15)
-        axes[1].plot(d["rate"], d["actionable_rate_mean"], "-o", color=colors[method], label=labels[method])
-        axes[2].plot(d["rate"], d["confident_pos_rate_mean"], "-o", color=colors[method],
-                     label=f"{labels[method]} (confident-positive)")
-        axes[2].plot(d["rate"], d["confident_neg_rate_mean"], "--o", color=colors[method],
-                     label=f"{labels[method]} (confident-negative)")
+                             d["coverage_mean"] + d["coverage_std"], color=line.get_color(), alpha=0.15)
+        style_plot(axes[1], d, "rate", "actionable_rate_mean", method)
 
-    axes[0].axhline(target, color="black", linestyle=":", linewidth=1)
+    axes[0].axhline(target, color="black", linestyle=":", linewidth=1.5)
     axes[0].set_xlabel("test-time image-missingness rate")
     axes[0].set_ylabel("coverage (image-missing group)")
     axes[0].set_title("Coverage")
     axes[0].set_ylim(0, 1.05)
-    axes[0].legend(fontsize=8)
+    axes[0].legend()
 
     axes[1].set_xlabel("test-time image-missingness rate")
     axes[1].set_ylabel("fraction actionable (size-1)")
     axes[1].set_title("Actionability")
     axes[1].set_ylim(0, 1.0)
-
-    axes[2].set_xlabel("test-time image-missingness rate")
-    axes[2].set_ylabel("fraction of calls")
-    axes[2].set_title("Actionability decomposed by predicted class")
-    axes[2].legend(fontsize=6.5)
+    axes[1].legend()
 
     fig.tight_layout()
     fig.savefig(os.path.join(args.fig_dir, "ol3i_headline.png"), dpi=150)

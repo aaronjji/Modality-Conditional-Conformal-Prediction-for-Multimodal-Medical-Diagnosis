@@ -35,6 +35,20 @@ def conditional_coverage_gap(pred_sets, labels, groups, alpha) -> float:
     return float(max(0.0, max(target - cov for cov, _, _ in pgc.values())))
 
 
+def per_class_coverage(pred_sets, labels, y_true) -> dict:
+    """Coverage within each true-label class. Returns {class: (coverage, n, avg_size)}."""
+    y_true = np.asarray(y_true)
+    out = {}
+    for c in np.unique(y_true):
+        sel = y_true == c
+        out[int(c)] = (
+            empirical_coverage(pred_sets[sel], labels[sel]),
+            int(sel.sum()),
+            average_set_size(pred_sets[sel]),
+        )
+    return out
+
+
 def summarize(name, pred_sets, labels, groups, alpha) -> dict:
     return {
         "method": name,

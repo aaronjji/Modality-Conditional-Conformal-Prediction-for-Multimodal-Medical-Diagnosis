@@ -100,20 +100,24 @@ def main():
 
 def make_plot(summary):
     import matplotlib.pyplot as plt
+    from plot_style import apply_paper_style  # noqa
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    apply_paper_style()
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+    # Method differs by color+marker (x=marginal, o=MC^2); regime differs by linestyle.
     styles = {25: "-", 200: "--"}
     for epochs in REGIMES:
         d = summary[summary["epochs"] == epochs].sort_values("alpha")
         ls = styles[epochs]
         target = 1 - d["alpha"]
-        axes[0].plot(d["alpha"], target, "k:", linewidth=1)
+        axes[0].plot(d["alpha"], target, "k:", linewidth=1.5)
         axes[0].errorbar(d["alpha"], d["marginal_coverage_mean"], yerr=d["marginal_coverage_std"],
-                         color="tab:red", linestyle=ls, marker="x", label=f"marginal ({epochs} ep)")
+                         color="tab:red", linestyle=ls, marker="x", markersize=10, markeredgewidth=2.5,
+                         label=f"marginal ({epochs} ep)")
         axes[0].errorbar(d["alpha"], d["mc2_coverage_mean"], yerr=d["mc2_coverage_std"],
                          color="tab:blue", linestyle=ls, marker="o", label=f"MC$^2$ ({epochs} ep)")
         axes[1].plot(d["alpha"], d["marginal_actionable_mean"], color="tab:red", linestyle=ls,
-                     marker="x", label=f"marginal ({epochs} ep)")
+                     marker="x", markersize=10, markeredgewidth=2.5, label=f"marginal ({epochs} ep)")
         axes[1].errorbar(d["alpha"], d["mc2_actionable_mean"], yerr=summary[summary["epochs"] == epochs]
                          .sort_values("alpha")["mc2_actionable_std"], color="tab:blue", linestyle=ls,
                          marker="o", label=f"MC$^2$ ({epochs} ep)")
@@ -121,12 +125,12 @@ def make_plot(summary):
     axes[0].set_xlabel(r"$\alpha$")
     axes[0].set_ylabel("coverage (image-missing group)")
     axes[0].set_title(r"Coverage vs. $\alpha$ (dotted = target $1-\alpha$)")
-    axes[0].legend(fontsize=7)
+    axes[0].legend()
 
     axes[1].set_xlabel(r"$\alpha$")
     axes[1].set_ylabel("fraction of actionable (size-1) calls")
     axes[1].set_title(r"Actionability vs. $\alpha$")
-    axes[1].legend(fontsize=7)
+    axes[1].legend()
 
     fig.tight_layout()
     os.makedirs("figures", exist_ok=True)

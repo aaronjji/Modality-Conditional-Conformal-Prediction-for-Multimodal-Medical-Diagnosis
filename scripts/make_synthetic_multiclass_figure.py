@@ -111,26 +111,27 @@ def main():
 
 def make_plot(summary, fig_dir):
     import matplotlib.pyplot as plt
+    sys.path.insert(0, os.path.dirname(__file__))
+    from plot_style import apply_paper_style, style_plot  # noqa
 
+    apply_paper_style()
     target = 1 - ALPHA
-    colors = {"marginal": "tab:red", "mc2": "tab:blue"}
-    labels = {"marginal": "Marginal split CP", "mc2": "MC$^2$ (ours)"}
 
-    fig, ax = plt.subplots(figsize=(6, 4.5))
+    fig, ax = plt.subplots(figsize=(4.82, 2.0))
     for method in ["marginal", "mc2"]:
         d = summary[summary["method"] == method].sort_values("rate")
-        ax.plot(d["rate"], d["coverage_mean"], "-o", color=colors[method], label=labels[method])
+        (line,) = style_plot(ax, d, "rate", "coverage_mean", method)
         ax.fill_between(d["rate"], d["coverage_mean"] - d["coverage_ci95"],
-                         d["coverage_mean"] + d["coverage_ci95"], color=colors[method], alpha=0.15)
-    ax.axhline(target, color="black", linestyle="--", linewidth=1, label=f"target = {target:.2f}")
+                         d["coverage_mean"] + d["coverage_ci95"], color=line.get_color(), alpha=0.15)
+    ax.axhline(target, color="black", linestyle="-.", linewidth=0.9, label=f"target = {target:.2f}")
     ax.set_xlabel("test-time image-missingness rate")
     ax.set_ylabel("coverage (image-missing group)")
-    ax.set_title("Coverage on the image-missing subgroup vs. missingness rate")
-    ax.legend(fontsize=8)
+    ax.set_title("Coverage on the image-missing subgroup")
+    ax.legend(loc="lower right")
     ax.set_ylim(0, 1.05)
     fig.tight_layout()
     out_path = os.path.join(fig_dir, "synthetic_multiclass_coverage.png")
-    fig.savefig(out_path, dpi=150)
+    fig.savefig(out_path, dpi=300)
     print(f"saved {out_path}")
 
 

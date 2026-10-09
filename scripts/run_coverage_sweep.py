@@ -245,25 +245,26 @@ def main():
 
 def make_plots(summary, overall, args):
     import matplotlib.pyplot as plt
+    sys.path.insert(0, os.path.dirname(__file__))
+    from plot_style import apply_paper_style, style_plot, METHOD_STYLE  # noqa
 
+    apply_paper_style()
     target = 1 - args.alpha
-    colors = {"marginal": "tab:red", "mc2": "tab:blue", "imputation_marginal": "tab:orange"}
-    labels = {"marginal": "Marginal split CP", "mc2": "MC$^2$ (ours)",
-              "imputation_marginal": "Imputation + marginal CP"}
+    methods = ["marginal", "mc2", "imputation_marginal"]
 
     # --- Figure 1: headline coverage curve, image-missing group ("tab_only") ---
     fig, ax = plt.subplots(figsize=(6, 4.5))
     sub = summary[summary["group"] == "tab_only"]
-    for method in ["marginal", "mc2", "imputation_marginal"]:
+    for method in methods:
         d = sub[sub["method"] == method].sort_values("rate")
-        ax.plot(d["rate"], d["coverage_mean"], "-o", color=colors[method], label=labels[method])
+        (line,) = style_plot(ax, d, "rate", "coverage_mean", method)
         ax.fill_between(d["rate"], d["coverage_mean"] - d["coverage_std"],
-                         d["coverage_mean"] + d["coverage_std"], color=colors[method], alpha=0.15)
-    ax.axhline(target, color="black", linestyle="--", linewidth=1, label=f"target = {target:.2f}")
+                         d["coverage_mean"] + d["coverage_std"], color=line.get_color(), alpha=0.15)
+    ax.axhline(target, color="black", linestyle="-.", linewidth=1.5, label=f"target = {target:.2f}")
     ax.set_xlabel("test-time image-missingness rate")
     ax.set_ylabel("coverage (image-missing group)")
-    ax.set_title("Coverage on the image-missing subgroup vs. missingness rate")
-    ax.legend(fontsize=8)
+    ax.set_title("Coverage on the image-missing subgroup")
+    ax.legend()
     ax.set_ylim(0, 1.05)
     fig.tight_layout()
     fig.savefig(os.path.join(args.fig_dir, "coverage_curve.png"), dpi=150)
@@ -274,13 +275,13 @@ def make_plots(summary, overall, args):
     overall_size = (summary.groupby(["method", "rate"])
                      .apply(lambda d: np.average(d["set_size_mean"], weights=d["n_mean"]))
                      .reset_index(name="set_size_mean"))
-    for method in ["marginal", "mc2", "imputation_marginal"]:
+    for method in methods:
         d = overall_size[overall_size["method"] == method].sort_values("rate")
-        ax.plot(d["rate"], d["set_size_mean"], "-o", color=colors[method], label=labels[method])
+        style_plot(ax, d, "rate", "set_size_mean", method)
     ax.set_xlabel("test-time image-missingness rate")
     ax.set_ylabel("avg. prediction-set size")
     ax.set_title("Efficiency vs. missingness rate")
-    ax.legend(fontsize=8)
+    ax.legend()
     fig.tight_layout()
     fig.savefig(os.path.join(args.fig_dir, "set_size_curve.png"), dpi=150)
     plt.close(fig)
@@ -289,17 +290,17 @@ def make_plots(summary, overall, args):
     # single-class (actionable) call rather than an abstain-on-both-classes set. Primary
     # informativeness metric for binary classification: mean set size conflates abstention
     # with the (rare) empty-set case, this doesn't. ---
-    fig, ax = plt.subplots(figsize=(6, 4.5))
+    fig, ax = plt.subplots(figsize=(5.55, 5.0))
     sub = summary[summary["group"] == "tab_only"]
-    for method in ["marginal", "mc2", "imputation_marginal"]:
+    for method in methods:
         d = sub[sub["method"] == method].sort_values("rate")
-        ax.plot(d["rate"], d["actionable_rate_mean"], "-o", color=colors[method], label=labels[method])
+        (line,) = style_plot(ax, d, "rate", "actionable_rate_mean", method)
         ax.fill_between(d["rate"], (d["actionable_rate_mean"] - d["actionable_rate_std"]).clip(lower=0),
-                         d["actionable_rate_mean"] + d["actionable_rate_std"], color=colors[method], alpha=0.15)
+                         d["actionable_rate_mean"] + d["actionable_rate_std"], color=line.get_color(), alpha=0.15)
     ax.set_xlabel("test-time image-missingness rate")
     ax.set_ylabel("fraction of actionable (size-1) calls")
-    ax.set_title("Actionability on the image-missing group vs. missingness rate")
-    ax.legend(fontsize=8)
+    ax.set_title("Actionability on the image-missing group")
+    ax.legend()
     ax.set_ylim(0, 1.0)
     fig.tight_layout()
     fig.savefig(os.path.join(args.fig_dir, "actionable_rate_curve.png"), dpi=150)
@@ -307,15 +308,15 @@ def make_plots(summary, overall, args):
 
     # --- Figure 3: worst-group conditional coverage gap ---
     fig, ax = plt.subplots(figsize=(6, 4.5))
-    for method in ["marginal", "mc2", "imputation_marginal"]:
+    for method in methods:
         d = overall[overall["method"] == method].sort_values("rate")
-        ax.plot(d["rate"], d["worst_group_gap_mean"], "-o", color=colors[method], label=labels[method])
+        (line,) = style_plot(ax, d, "rate", "worst_group_gap_mean", method)
         ax.fill_between(d["rate"], (d["worst_group_gap_mean"] - d["worst_group_gap_std"]).clip(lower=0),
-                         d["worst_group_gap_mean"] + d["worst_group_gap_std"], color=colors[method], alpha=0.15)
+                         d["worst_group_gap_mean"] + d["worst_group_gap_std"], color=line.get_color(), alpha=0.15)
     ax.set_xlabel("test-time image-missingness rate")
     ax.set_ylabel("worst-group |coverage - target|")
     ax.set_title("Conditional coverage gap vs. missingness rate")
-    ax.legend(fontsize=8)
+    ax.legend()
     fig.tight_layout()
     fig.savefig(os.path.join(args.fig_dir, "worst_group_gap_curve.png"), dpi=150)
     plt.close(fig)
@@ -338,7 +339,7 @@ def make_plots(summary, overall, args):
                             f"act={r['actionable_rate_mean']:.2f}  "
                             f"(sz={r['set_size_mean']:.2f}, n≈{r['n_mean']:.0f})")
         cell_text.append(row)
-        row_labels.append(labels[method])
+        row_labels.append(METHOD_STYLE[method]["label"])
     table = ax.table(cellText=cell_text, rowLabels=row_labels, colLabels=GROUP_ORDER,
                       loc="center", cellLoc="center")
     table.auto_set_font_size(False)
